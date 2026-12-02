@@ -48,7 +48,7 @@
 <body>
 <header>
   <h1>Teste do atalho na tela inicial</h1>
-  <p>Página de teste, descartável. Não é a ferramenta.</p>
+  <p>Página de teste, descartável. Não é a ferramenta. Versão 2.</p>
 </header>
 
 <main>
@@ -87,6 +87,20 @@
     <h2>Teste 2 · Imprimir</h2>
     <button id="imprimir">Imprimir</button>
     <div class="pergunta" data-q="D"><p><strong>D.</strong> Abriu a tela de impressão, com uma tabela de escala?</p></div>
+  </section>
+
+  <section>
+    <h2>Teste 7 · Três outras saídas para imprimir (segunda rodada)</h2>
+    <p class="aviso">Faça os três dentro do atalho. Não precisa imprimir de verdade: basta chegar na tela de impressão.</p>
+    <button id="imprimir2">Imprimir (outro método)</button>
+    <div class="pergunta" data-q="J"><p><strong>J.</strong> "Imprimir (outro método)" abriu a tela de impressão?</p></div>
+    <button id="img">Compartilhar a escala como imagem</button>
+    <p class="aviso" id="img-res"></p>
+    <div class="pergunta" data-q="K"><p><strong>K.</strong> A folha de compartilhar abriu com a imagem, e nela existe a opção <strong>Imprimir</strong>?</p></div>
+    <button id="pdf">Compartilhar a escala como PDF</button>
+    <p class="aviso" id="pdf-res"></p>
+    <div class="pergunta" data-q="L"><p><strong>L.</strong> A folha de compartilhar abriu com o PDF, e nela existe a opção <strong>Imprimir</strong>?</p></div>
+    <div class="pergunta" data-q="M"><p><strong>M.</strong> Na folha da imagem ou do PDF, o <strong>WhatsApp</strong> aparece para mandar o arquivo?</p></div>
   </section>
 
   <section>
@@ -178,6 +192,55 @@
 
   $('imprimir').addEventListener('click', function () { window.print(); });
 
+  // segunda rodada: saídas alternativas para imprimir dentro do atalho
+  $('imprimir2').addEventListener('click', function () {
+    try { if (!document.execCommand('print', false, null)) window.print(); } catch (e) { window.print(); }
+  });
+
+  function compartilharArquivo(arquivo, onde) {
+    if (!navigator.canShare || !navigator.canShare({ files: [arquivo] })) { onde.textContent = 'Este aparelho não compartilha esse tipo de arquivo.'; return; }
+    navigator.share({ files: [arquivo], title: 'Escala da semana' })
+      .then(function () { onde.textContent = 'Folha de compartilhar fechada.'; })
+      .catch(function (e) { onde.textContent = 'Cancelado ou falhou: ' + e.name + '.'; });
+  }
+
+  $('img').addEventListener('click', function () {
+    var c = document.createElement('canvas'); c.width = 1754; c.height = 1240; // A4 deitado a 150 pontos por polegada
+    var g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#000'; g.font = 'bold 48px Arial'; g.fillText('Escala da semana (teste)', 80, 120);
+    var cols = ['Pessoa', 'Seg', 'Ter', 'Qua'], linhas = [['Pessoa 1', '08:00–17:00', '08:00–17:00', 'Folga'], ['Pessoa 2', 'Folga', '08:00–17:00', '08:00–17:00']];
+    g.lineWidth = 2; g.font = '34px Arial';
+    [cols].concat(linhas).forEach(function (l, i) {
+      l.forEach(function (t, j) { g.strokeRect(80 + j * 380, 180 + i * 90, 380, 90); g.fillText(t, 100 + j * 380, 240 + i * 90); });
+    });
+    c.toBlob(function (blob) {
+      if (!blob) { $('img-res').textContent = 'Não foi possível gerar a imagem.'; return; }
+      compartilharArquivo(new File([blob], 'escala-teste.png', { type: 'image/png' }), $('img-res'));
+    }, 'image/png');
+  });
+
+  $('pdf').addEventListener('click', function () {
+    // PDF mínimo, uma página A4 deitada, texto em Helvetica
+    var txt = ['Escala da semana (teste)', 'Pessoa 1: Seg 08:00-17:00, Ter 08:00-17:00, Qua folga', 'Pessoa 2: Seg folga, Ter 08:00-17:00, Qua 08:00-17:00'];
+    var conteudo = 'BT /F1 20 Tf 60 520 Td 28 TL ' + txt.map(function (t) { return '(' + t.replace(/[\\()]/g, '\\$&') + ') Tj T*'; }).join(' ') + ' ET';
+    var objs = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      '<< /Length ' + conteudo.length + ' >>\nstream\n' + conteudo + '\nendstream',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
+    ];
+    var pdf = '%PDF-1.4\n', pos = [];
+    objs.forEach(function (o, i) { pos.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    var xref = pdf.length;
+    pdf += 'xref\n0 6\n0000000000 65535 f \n' + pos.map(function (p) { return ('0000000000' + p).slice(-10) + ' 00000 n \n'; }).join('') +
+           'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    var bytes = new Uint8Array(pdf.length);
+    for (var i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+    compartilharArquivo(new File([bytes], 'escala-teste.pdf', { type: 'application/pdf' }), $('pdf-res'));
+  });
+
   var textoEscala = 'Escala da semana (teste)\nPessoa 1: Seg 08:00–17:00, Ter 08:00–17:00, Qua folga\nPessoa 2: Seg folga, Ter 08:00–17:00, Qua 08:00–17:00\nConfiram e respondam OK';
 
   $('baixar').addEventListener('click', function () {
@@ -248,7 +311,7 @@
       'Sem internet preparado: ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'sim' : 'não'),
       ''
     ];
-    'ABCDEFGHI'.split('').forEach(function (q) {
+    'ABCDEFGHIJKLM'.split('').forEach(function (q) {
       linhas.push(q + ': ' + (respostas[q] === 's' ? 'SIM' : respostas[q] === 'n' ? 'NÃO' : 'sem resposta'));
     });
     $('resultado').value = linhas.join('\n');

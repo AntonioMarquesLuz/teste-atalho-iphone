@@ -1,5 +1,5 @@
 // Teste descartável: responde com a cópia guardada e atualiza por trás.
-const CACHE = 'teste-atalho-v1';
+const CACHE = 'teste-atalho-v2';
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 
 self.addEventListener('install', (e) => {
