@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#293C36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Teste atalho">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<title>Teste do atalho</title>
+<style>
+  :root { --verde: #293C36; --creme: #EFEBE6; --linha: #CBCCC6; --ok: #24602F; --ruim: #8C2B1D; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--creme); color: var(--verde); }
+  header { background: var(--verde); color: var(--creme); padding: 16px; }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header p { margin: 4px 0 0; font-size: .9rem; }
+  main { padding: 16px; max-width: 640px; margin: 0 auto; display: grid; gap: 16px; }
+  section { background: #fff; border: 1px solid var(--linha); border-radius: 8px; padding: 16px; display: grid; gap: 10px; }
+  h2 { margin: 0; font-size: 1.1rem; }
+  p { margin: 0; }
+  .onde { font-weight: 700; font-size: 1.15rem; }
+  .dado { padding: 10px; border-radius: 6px; background: var(--creme); font-weight: 600; }
+  label { font-size: .9rem; font-weight: 600; }
+  input[type=text] { width: 100%; height: 48px; font-size: 17px; padding: 0 12px; border: 1px solid #747E79; border-radius: 4px; }
+  button, .arquivo { min-height: 48px; font-size: 17px; font-weight: 600; border-radius: 4px; border: 2px solid var(--verde); background: var(--verde); color: var(--creme); padding: 8px 16px; width: 100%; }
+  button.sec { background: #fff; color: var(--verde); }
+  .pergunta { border-top: 1px dashed var(--linha); padding-top: 10px; display: grid; gap: 8px; }
+  .sn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sn button { background: #fff; color: var(--verde); }
+  .sn button[aria-pressed=true].s { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .sn button[aria-pressed=true].n { background: var(--ruim); border-color: var(--ruim); color: #fff; }
+  textarea { width: 100%; min-height: 220px; font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border: 1px solid #747E79; border-radius: 4px; }
+  .aviso { font-size: .9rem; color: #5A6862; }
+  ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  .imprimir { display: none; }
+  @media print {
+    header, main { display: none; }
+    .imprimir { display: block; padding: 10mm; font: 12pt Arial, sans-serif; color: #000; }
+    .imprimir table { border-collapse: collapse; width: 100%; }
+    .imprimir td, .imprimir th { border: 0.5pt solid #000; padding: 4pt 6pt; text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Teste do atalho na tela inicial</h1>
+  <p>Página de teste, descartável. Não é a ferramenta.</p>
+</header>
+
+<main>
+  <section>
+    <h2>Onde você está agora</h2>
+    <p class="onde" id="onde">…</p>
+    <p class="aviso" id="aparelho"></p>
+    <p class="aviso" id="offline"></p>
+  </section>
+
+  <section>
+    <h2>Roteiro</h2>
+    <ol>
+      <li><strong>No Safari:</strong> guarde um nome no teste 1. Feche o Safari, abra de novo e responda a pergunta A.</li>
+      <li>No Safari, toque em Compartilhar e em <strong>Adicionar à Tela de Início</strong>.</li>
+      <li><strong>Abra pelo ícone novo da tela inicial.</strong> Responda a pergunta B.</li>
+      <li>Dentro do atalho, faça os testes 1 a 5 e responda as perguntas C a H.</li>
+      <li>Ligue o modo avião, feche o atalho, abra de novo e responda a pergunta I.</li>
+      <li>No fim, toque em <strong>Copiar resultado</strong>, no Safari e no atalho, e mande os dois textos.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Teste 1 · Guardar um dado</h2>
+    <p class="dado" id="dado">…</p>
+    <label for="nome">Nome para guardar</label>
+    <input type="text" id="nome" autocomplete="off" placeholder="Ex.: Padaria da Ana">
+    <button id="guardar">Guardar</button>
+    <p class="aviso" id="persistente"></p>
+    <div class="pergunta" data-q="A"><p><strong>A.</strong> No Safari: depois de fechar e abrir de novo, o nome continuou aqui?</p></div>
+    <div class="pergunta" data-q="B"><p><strong>B.</strong> No atalho: o nome que você guardou no Safari apareceu aqui?</p></div>
+    <div class="pergunta" data-q="C"><p><strong>C.</strong> No atalho: guardou outro nome, fechou o atalho, abriu de novo. Continuou?</p></div>
+  </section>
+
+  <section>
+    <h2>Teste 2 · Imprimir</h2>
+    <button id="imprimir">Imprimir</button>
+    <div class="pergunta" data-q="D"><p><strong>D.</strong> Abriu a tela de impressão, com uma tabela de escala?</p></div>
+  </section>
+
+  <section>
+    <h2>Teste 3 · Baixar cópia</h2>
+    <button id="baixar">Baixar cópia</button>
+    <div class="pergunta" data-q="E"><p><strong>E.</strong> O arquivo <code>teste-copia.json</code> foi salvo (em Arquivos ou Downloads)?</p></div>
+  </section>
+
+  <section>
+    <h2>Teste 4 · Abrir cópia</h2>
+    <label class="arquivo" for="abrir" style="display:grid;place-items:center;cursor:pointer">Abrir cópia</label>
+    <input type="file" id="abrir" accept=".json,application/json" hidden>
+    <p class="dado" id="aberto">Nenhum arquivo aberto ainda.</p>
+    <div class="pergunta" data-q="F"><p><strong>F.</strong> Conseguiu escolher o arquivo baixado e o conteúdo apareceu acima?</p></div>
+  </section>
+
+  <section>
+    <h2>Teste 5 · Compartilhar texto</h2>
+    <button id="compartilhar">Compartilhar no WhatsApp</button>
+    <p class="aviso" id="comp-res"></p>
+    <div class="pergunta" data-q="G"><p><strong>G.</strong> Abriu a folha de compartilhar do aparelho, com o WhatsApp na lista?</p></div>
+    <button class="sec" id="copiar-texto">Copiar o texto</button>
+    <div class="pergunta" data-q="H"><p><strong>H.</strong> O botão "Copiar o texto" copiou, e deu para colar em outro lugar?</p></div>
+  </section>
+
+  <section>
+    <h2>Teste 6 · Sem internet</h2>
+    <p>Ligue o modo avião, feche esta página por completo e abra de novo.</p>
+    <div class="pergunta" data-q="I"><p><strong>I.</strong> Abriu normalmente sem internet?</p></div>
+  </section>
+
+  <section>
+    <h2>Resultado</h2>
+    <textarea id="resultado" readonly></textarea>
+    <button id="copiar-resultado">Copiar resultado</button>
+    <p class="aviso" id="copiado"></p>
+  </section>
+</main>
+
+<div class="imprimir">
+  <h1>Escala da semana (teste)</h1>
+  <table>
+    <tr><th>Pessoa</th><th>Seg</th><th>Ter</th><th>Qua</th></tr>
+    <tr><td>Pessoa 1</td><td>08:00–17:00</td><td>08:00–17:00</td><td>Folga</td></tr>
+    <tr><td>Pessoa 2</td><td>Folga</td><td>08:00–17:00</td><td>08:00–17:00</td></tr>
+  </table>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var noAtalho = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var lugar = noAtalho ? 'atalho' : 'navegador';
+  var ua = navigator.userAgent;
+  var aparelho = /iPhone|iPad|iPod/.test(ua) ? 'iPhone ou iPad' : /Android/.test(ua) ? 'Android' : 'computador';
+  var dentroDeApp = /FBAN|FBAV|Instagram|WhatsApp|Line\//.test(ua);
+
+  // armazenamento pode falhar (janela privada): nunca derrubar a página
+  function ler(chave) { try { return JSON.parse(localStorage.getItem(chave)); } catch (e) { return null; } }
+  function gravar(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch (e) { return false; } }
+
+  $('onde').textContent = noAtalho ? 'Você abriu pelo ATALHO da tela inicial.' : 'Você abriu pelo NAVEGADOR.';
+  $('aparelho').textContent = 'Aparelho: ' + aparelho + (dentroDeApp ? ' · aberto dentro de outro aplicativo (abra no navegador do aparelho)' : '');
+
+  function mostrarDado() {
+    var d = ler('teste-dado');
+    $('dado').textContent = d ? 'Guardado aqui: "' + d.texto + '", às ' + d.hora + ', pelo ' + d.lugar + '.' : 'Nenhum dado guardado neste espaço.';
+  }
+  mostrarDado();
+
+  $('guardar').addEventListener('click', function () {
+    var texto = $('nome').value.trim();
+    if (!texto) { $('persistente').textContent = 'Digite um nome antes de guardar.'; return; }
+    var ok = gravar('teste-dado', { texto: texto, hora: new Date().toLocaleTimeString('pt-BR').slice(0, 5), lugar: lugar });
+    mostrarDado();
+    if (!ok) { $('persistente').textContent = 'O aparelho recusou guardar (janela privada?).'; atualizar(); return; }
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().then(function (p) {
+        gravar('teste-persist-' + lugar, p);
+        $('persistente').textContent = 'Armazenamento persistente concedido: ' + (p ? 'sim' : 'não') + '.';
+        atualizar();
+      });
+    } else {
+      $('persistente').textContent = 'Este navegador não oferece armazenamento persistente.';
+    }
+    atualizar();
+  });
+
+  $('imprimir').addEventListener('click', function () { window.print(); });
+
+  var textoEscala = 'Escala da semana (teste)\nPessoa 1: Seg 08:00–17:00, Ter 08:00–17:00, Qua folga\nPessoa 2: Seg folga, Ter 08:00–17:00, Qua 08:00–17:00\nConfiram e respondam OK';
+
+  $('baixar').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify({ versao: 1, teste: true, equipe: ['Pessoa 1', 'Pessoa 2'], quando: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'teste-copia.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  });
+
+  $('abrir').addEventListener('change', function (ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var t;
+      try { var o = JSON.parse(r.result); t = 'Arquivo lido: equipe de ' + (Array.isArray(o.equipe) ? o.equipe.length : '?') + ' pessoas, gravado em ' + String(o.quando || '?').slice(0, 16) + '.'; }
+      catch (e) { t = 'O arquivo foi aberto, mas não é uma cópia válida.'; }
+      $('aberto').textContent = t; // textContent: conteúdo de arquivo nunca vira HTML
+    };
+    r.onerror = function () { $('aberto').textContent = 'Não foi possível ler o arquivo.'; };
+    r.readAsText(f);
+  });
+
+  $('compartilhar').addEventListener('click', function () {
+    if (!navigator.share) { $('comp-res').textContent = 'Este navegador não tem a folha de compartilhar.'; gravar('teste-share-' + lugar, 'indisponível'); atualizar(); return; }
+    navigator.share({ text: textoEscala }).then(function () { $('comp-res').textContent = 'Compartilhamento concluído.'; })
+      .catch(function (e) { $('comp-res').textContent = 'Compartilhar foi cancelado ou falhou: ' + e.name + '.'; });
+    gravar('teste-share-' + lugar, 'disponível'); atualizar();
+  });
+
+  function copiar(texto, onde) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { onde.textContent = 'Copiado.'; }, function () { onde.textContent = 'O aparelho recusou copiar. Selecione o texto e copie à mão.'; });
+    } else { onde.textContent = 'Este navegador não copia por botão. Selecione o texto e copie à mão.'; }
+  }
+  $('copiar-texto').addEventListener('click', function () { copiar(textoEscala, $('comp-res')); });
+
+  // perguntas sim/não
+  var respostas = ler('teste-respostas-' + lugar) || {};
+  Array.prototype.forEach.call(document.querySelectorAll('.pergunta'), function (div) {
+    var q = div.getAttribute('data-q');
+    var caixa = document.createElement('div'); caixa.className = 'sn';
+    [['s', 'Sim'], ['n', 'Não']].forEach(function (par) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = par[0]; b.textContent = par[1];
+      b.setAttribute('aria-pressed', respostas[q] === par[0] ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        respostas[q] = par[0]; gravar('teste-respostas-' + lugar, respostas);
+        Array.prototype.forEach.call(caixa.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        atualizar();
+      });
+      caixa.appendChild(b);
+    });
+    div.appendChild(caixa);
+  });
+
+  function atualizar() {
+    var d = ler('teste-dado');
+    var linhas = [
+      'TESTE DO ATALHO · respondido no ' + lugar.toUpperCase(),
+      'Aparelho: ' + aparelho + (dentroDeApp ? ' (dentro de outro aplicativo)' : ''),
+      'Navegador: ' + ua,
+      'Dado neste espaço: ' + (d ? '"' + d.texto + '" (guardado pelo ' + d.lugar + ')' : 'nenhum'),
+      'Persistente: ' + (ler('teste-persist-' + lugar) === null ? 'não testado' : ler('teste-persist-' + lugar) ? 'sim' : 'não'),
+      'Folha de compartilhar: ' + (ler('teste-share-' + lugar) || (navigator.share ? 'existe, não testada' : 'não existe')),
+      'Sem internet preparado: ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'sim' : 'não'),
+      ''
+    ];
+    'ABCDEFGHI'.split('').forEach(function (q) {
+      linhas.push(q + ': ' + (respostas[q] === 's' ? 'SIM' : respostas[q] === 'n' ? 'NÃO' : 'sem resposta'));
+    });
+    $('resultado').value = linhas.join('\n');
+  }
+  atualizar();
+  $('copiar-resultado').addEventListener('click', function () { copiar($('resultado').value, $('copiado')); });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      $('offline').textContent = 'Pronto para abrir sem internet: ' + (navigator.serviceWorker.controller ? 'sim' : 'vai ficar pronto ao recarregar a página') + '.';
+      atualizar();
+    }).catch(function () { $('offline').textContent = 'Não foi possível preparar o uso sem internet.'; });
+  } else {
+    $('offline').textContent = 'Este navegador não permite uso sem internet.';
+  }
+})();
+</script>
+</body>
+</html>
