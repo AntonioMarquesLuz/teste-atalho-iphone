@@ -14,6 +14,8 @@
 <style>
   :root { --verde: #293C36; --creme: #EFEBE6; --linha: #CBCCC6; --ok: #24602F; --ruim: #8C2B1D; }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  pre { margin: 0; white-space: pre-wrap; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; background: var(--creme); padding: 10px; border-radius: 6px; min-height: 3em; }
   body { margin: 0; font: 17px/1.5 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--creme); color: var(--verde); }
   header { background: var(--verde); color: var(--creme); padding: 16px; }
   header h1 { margin: 0; font-size: 1.3rem; }
@@ -48,10 +50,15 @@
 <body>
 <header>
   <h1>Teste do atalho na tela inicial</h1>
-  <p>Página de teste, descartável. Não é a ferramenta. Versão 2.</p>
+  <p>Página de teste, descartável. Não é a ferramenta. <strong>Versão <span id="ver"></span>.</strong></p>
 </header>
 
 <main>
+  <section id="aviso-versao" hidden style="border:2px solid var(--ok)">
+    <h2>Nova versão disponível: <span id="aviso-versao-n"></span></h2>
+    <button id="atualizar-agora">Atualizar agora</button>
+  </section>
+
   <section>
     <h2>Onde você está agora</h2>
     <p class="onde" id="onde">…</p>
@@ -133,6 +140,17 @@
   </section>
 
   <section>
+    <h2>Teste 8 · Atualização (terceira rodada)</h2>
+    <p>Esta página é a <strong>versão <span id="ver2"></span></strong>. Deixe um nome guardado no Teste 1: ele tem de continuar depois da atualização.</p>
+    <p class="aviso">Só responda as perguntas depois que eu avisar que a versão seguinte foi publicada.</p>
+    <button class="sec" id="procurar">Procurar versão nova agora</button>
+    <pre id="diario" aria-label="Diário da atualização"></pre>
+    <div class="pergunta" data-q="N"><p><strong>N.</strong> Você fechou e abriu o atalho, e ele passou para a versão nova <strong>sozinho</strong>, sem tocar em nada?</p></div>
+    <div class="pergunta" data-q="O"><p><strong>O.</strong> Se não passou sozinho: apareceu o aviso "Nova versão disponível", e o botão "Atualizar agora" trouxe a versão nova?</p></div>
+    <div class="pergunta" data-q="P"><p><strong>P.</strong> Depois da atualização, o nome guardado no Teste 1 continuou lá?</p></div>
+  </section>
+
+  <section>
     <h2>Resultado</h2>
     <textarea id="resultado" readonly></textarea>
     <button id="copiar-resultado">Copiar resultado</button>
@@ -153,6 +171,8 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  var VERSAO = 3; // muda junto com sw.js e versao.json
+  $('ver').textContent = VERSAO; $('ver2').textContent = VERSAO;
   var noAtalho = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var lugar = noAtalho ? 'atalho' : 'navegador';
   var ua = navigator.userAgent;
@@ -303,6 +323,7 @@
     var d = ler('teste-dado');
     var linhas = [
       'TESTE DO ATALHO · respondido no ' + lugar.toUpperCase(),
+      'Versão da página: ' + VERSAO,
       'Aparelho: ' + aparelho + (dentroDeApp ? ' (dentro de outro aplicativo)' : ''),
       'Navegador: ' + ua,
       'Dado neste espaço: ' + (d ? '"' + d.texto + '" (guardado pelo ' + d.lugar + ')' : 'nenhum'),
@@ -311,21 +332,66 @@
       'Sem internet preparado: ' + (navigator.serviceWorker && navigator.serviceWorker.controller ? 'sim' : 'não'),
       ''
     ];
-    'ABCDEFGHIJKLM'.split('').forEach(function (q) {
+    'ABCDEFGHIJKLMNOP'.split('').forEach(function (q) {
       linhas.push(q + ': ' + (respostas[q] === 's' ? 'SIM' : respostas[q] === 'n' ? 'NÃO' : 'sem resposta'));
     });
+    linhas.push('', 'Diário da atualização:');
+    (ler('teste-diario') || []).slice(-12).forEach(function (l) { linhas.push(l); });
     $('resultado').value = linhas.join('\n');
   }
   atualizar();
   $('copiar-resultado').addEventListener('click', function () { copiar($('resultado').value, $('copiado')); });
 
+  // ---- atualização: o que a terceira rodada quer provar ----
+  function mostrarDiario() { $('diario').textContent = (ler('teste-diario') || []).join('\n') || 'Nada registrado ainda.'; }
+  function diario(msg) {
+    var d = ler('teste-diario') || [];
+    d.push(new Date().toLocaleTimeString('pt-BR') + ' v' + VERSAO + ' ' + lugar + ': ' + msg);
+    gravar('teste-diario', d.slice(-25));
+    mostrarDiario(); atualizar();
+  }
+  mostrarDiario();
+
+  var registro = null;
+  function procurarVersao(motivo) {
+    // arquivo pequeno, buscado sem a memória do navegador
+    fetch('versao.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      diario(motivo + ': servidor diz versão ' + j.versao);
+      if (j.versao > VERSAO) {
+        $('aviso-versao-n').textContent = j.versao;
+        $('aviso-versao').hidden = false;
+        if (registro) registro.update().then(function () { diario('pedido de atualização feito'); }, function (e) { diario('pedido de atualização falhou: ' + e.name); });
+      }
+    }).catch(function () { diario(motivo + ': sem resposta do servidor'); });
+  }
+
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').then(function () {
+    var tinhaControle = !!navigator.serviceWorker.controller;
+    var recarregou = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!tinhaControle || recarregou) return; // primeira instalação não é atualização
+      recarregou = true;
+      diario('versão nova assumiu: recarregando sozinho');
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (r) {
+      registro = r;
+      r.addEventListener('updatefound', function () { if (tinhaControle) diario('achou versão nova, baixando'); });
       return navigator.serviceWorker.ready;
     }).then(function () {
       $('offline').textContent = 'Pronto para abrir sem internet: ' + (navigator.serviceWorker.controller ? 'sim' : 'vai ficar pronto ao recarregar a página') + '.';
-      atualizar();
+      procurarVersao('ao abrir');
     }).catch(function () { $('offline').textContent = 'Não foi possível preparar o uso sem internet.'; });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') procurarVersao('ao voltar para a tela');
+    });
+    $('procurar').addEventListener('click', function () { procurarVersao('pelo botão'); });
+    $('atualizar-agora').addEventListener('click', function () {
+      diario('toque em Atualizar agora');
+      (registro ? registro.update() : Promise.resolve()).then(function () {
+        setTimeout(function () { if (!recarregou) { diario('recarregando pelo botão'); location.reload(); } }, 2500);
+      }, function () { location.reload(); });
+    });
   } else {
     $('offline').textContent = 'Este navegador não permite uso sem internet.';
   }

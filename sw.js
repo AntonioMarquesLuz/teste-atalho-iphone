@@ -1,9 +1,15 @@
-// Teste descartável: responde com a cópia guardada e atualiza por trás.
-const CACHE = 'teste-atalho-v2';
+// Teste descartável. Responde pela cópia guardada; a versão nova chega por um service worker novo.
+const VERSAO = 3; // muda junto com index.html e versao.json
+const CACHE = 'teste-atalho-v' + VERSAO;
 const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+  // cache: 'reload' busca cada arquivo na rede, sem a memória do navegador
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(ARQUIVOS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -16,18 +22,13 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((guardado) => {
-      const rede = fetch(e.request)
-        .then((resp) => {
-          if (resp.ok) {
-            const copia = resp.clone();
-            caches.open(CACHE).then((c) => c.put(e.request, copia));
-          }
-          return resp;
-        })
-        .catch(() => guardado);
-      return guardado || rede;
-    })
-  );
+  if (new URL(e.request.url).pathname.endsWith('versao.json')) {
+    // o número da versão nunca vem da cópia guardada
+    e.respondWith(
+      fetch(e.request, { cache: 'no-store' })
+        .catch(() => new Response('{"versao":0}', { headers: { 'Content-Type': 'application/json' } }))
+    );
+    return;
+  }
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((guardado) => guardado || fetch(e.request)));
 });
