@@ -171,7 +171,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var VERSAO = 5; // muda junto com sw.js e versao.json
+  var VERSAO = 6; // muda junto com sw.js e versao.json
   $('ver').textContent = VERSAO; $('ver2').textContent = VERSAO;
   var noAtalho = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var lugar = noAtalho ? 'atalho' : 'navegador';
