@@ -171,7 +171,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var VERSAO = 6; // muda junto com sw.js e versao.json
+  var VERSAO = 7; // muda junto com sw.js e versao.json
   $('ver').textContent = VERSAO; $('ver2').textContent = VERSAO;
   var noAtalho = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
   var lugar = noAtalho ? 'atalho' : 'navegador';
@@ -356,6 +356,7 @@
   function procurarVersao(motivo) {
     // arquivo pequeno, buscado sem a memória do navegador
     fetch('versao.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.versao === 0) { diario(motivo + ': sem internet'); return; }
       diario(motivo + ': servidor diz versão ' + j.versao);
       if (j.versao > VERSAO) {
         $('aviso-versao-n').textContent = j.versao;

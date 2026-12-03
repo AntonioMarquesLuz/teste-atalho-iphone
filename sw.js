@@ -1,7 +1,7 @@
 // Teste descartável. Responde pela cópia guardada; a versão nova chega por um service worker novo.
-const VERSAO = 6; // muda junto com index.html e versao.json
+const VERSAO = 7; // muda junto com index.html e versao.json
 const CACHE = 'teste-atalho-v' + VERSAO;
-const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icone-180.png', 'icone-512.png'];
+const ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' busca cada arquivo na rede, sem a memória do navegador
